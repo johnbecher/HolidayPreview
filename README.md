@@ -8,6 +8,8 @@ A free public play site for two private holiday games.
 
 On a phone, turn the device sideways. The games fit the visible screen so browser bars stay out of the play area. Use **Full screen** when the browser allows it, or add the page to the Home Screen to hide those bars.
 
+On a phone or tablet, Rescue Santa Claus puts one walk arrow on each far edge. JUMP and the helper skill sit inside those arrows. From left to right the pads are: left, JUMP, action, right. Walk, jump, and the skill can be held together. Desktop keeps the original pad row.
+
 The source repos stay private:
 
 - [johnbecher/HolidayCheer](https://github.com/johnbecher/HolidayCheer)
