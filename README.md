@@ -6,6 +6,8 @@ A free public play site for two private holiday games.
 - Holiday Cheer Village: [https://johnbecher.github.io/HolidayPreview/holiday-cheer/](https://johnbecher.github.io/HolidayPreview/holiday-cheer/)
 - Rescue Santa Claus: [https://johnbecher.github.io/HolidayPreview/rescue-santa-claus/](https://johnbecher.github.io/HolidayPreview/rescue-santa-claus/)
 
+On a phone, turn the device sideways. The games fit the visible screen so browser bars stay out of the play area. Use **Full screen** when the browser allows it, or add the page to the Home Screen to hide those bars.
+
 The source repos stay private:
 
 - [johnbecher/HolidayCheer](https://github.com/johnbecher/HolidayCheer)

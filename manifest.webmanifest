@@ -1,0 +1,25 @@
+{
+  "name": "Holiday Games Preview",
+  "short_name": "Holiday Games",
+  "description": "Play Holiday Cheer Village and Rescue Santa Claus.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0b1430",
+  "theme_color": "#0b1430",
+  "icons": [
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -231,13 +231,17 @@
     state.toastT = 2.2;
   }
 
-  function canvasPoint(ev) {
+  function canvasPointFromClient(clientX, clientY) {
     const r = canvas.getBoundingClientRect();
-    const src = ev.touches ? ev.touches[0] || ev.changedTouches[0] : ev;
     return {
-      x: ((src.clientX - r.left) / r.width) * A.W,
-      y: ((src.clientY - r.top) / r.height) * A.H,
+      x: ((clientX - r.left) / r.width) * A.W,
+      y: ((clientY - r.top) / r.height) * A.H,
     };
+  }
+
+  function canvasPoint(ev) {
+    const src = ev.touches ? ev.touches[0] || ev.changedTouches[0] : ev;
+    return canvasPointFromClient(src.clientX, src.clientY);
   }
 
   function inGap(x) {
@@ -827,10 +831,11 @@
     A.fillRound(ctx, 430, 22, 420, 16, 8, "rgba(8,12,28,0.45)");
     A.fillRound(ctx, 430, 22, 420 * progress, 16, 8, "#ffd56a");
 
-    drawPad(70, 640, 90, 56, "◀", state.pads.left);
-    drawPad(180, 640, 110, 56, "JUMP", state.pads.jump);
-    drawPad(310, 640, 90, 56, "▶", state.pads.right);
-    drawPad(1080, 640, 150, 56, state.helper.ability.toUpperCase(), state.pads.ability);
+    const layout = pads();
+    drawPad(layout.left.x, layout.left.y, layout.left.w, layout.left.h, "◀", state.pads.left);
+    drawPad(layout.jump.x, layout.jump.y, layout.jump.w, layout.jump.h, "JUMP", state.pads.jump);
+    drawPad(layout.right.x, layout.right.y, layout.right.w, layout.right.h, "▶", state.pads.right);
+    drawPad(layout.ability.x, layout.ability.y, layout.ability.w, layout.ability.h, state.helper.ability.toUpperCase(), state.pads.ability);
 
     if (state.toastT > 0) {
       A.fillRound(ctx, 360, 100, 560, 48, 16, "rgba(8,12,28,0.7)");
@@ -850,12 +855,48 @@
     ctx.fillText(label, x + w / 2, y + h / 2);
   }
 
+  function compactPads() {
+    const r = canvas.getBoundingClientRect();
+    return r.height > 0 && r.height < 520;
+  }
+
+  function pads() {
+    if (compactPads()) {
+      return {
+        left: { x: 28, y: 604, w: 132, h: 96 },
+        jump: { x: 172, y: 604, w: 160, h: 96 },
+        right: { x: 344, y: 604, w: 132, h: 96 },
+        ability: { x: 988, y: 604, w: 264, h: 96 },
+      };
+    }
+    return {
+      left: { x: 70, y: 640, w: 90, h: 56 },
+      jump: { x: 180, y: 640, w: 110, h: 56 },
+      right: { x: 310, y: 640, w: 90, h: 56 },
+      ability: { x: 1080, y: 640, w: 150, h: 56 },
+    };
+  }
+
   function padAt(x, y) {
-    if (A.hit(x, y, 70, 640, 90, 56)) return "left";
-    if (A.hit(x, y, 180, 640, 110, 56)) return "jump";
-    if (A.hit(x, y, 310, 640, 90, 56)) return "right";
-    if (A.hit(x, y, 1080, 640, 150, 56)) return "ability";
+    const layout = pads();
+    if (A.hit(x, y, layout.left.x, layout.left.y, layout.left.w, layout.left.h)) return "left";
+    if (A.hit(x, y, layout.jump.x, layout.jump.y, layout.jump.w, layout.jump.h)) return "jump";
+    if (A.hit(x, y, layout.right.x, layout.right.y, layout.right.w, layout.right.h)) return "right";
+    if (A.hit(x, y, layout.ability.x, layout.ability.y, layout.ability.w, layout.ability.h)) return "ability";
     return null;
+  }
+
+  function applyTouchPads(touchList) {
+    state.pads.left = false;
+    state.pads.right = false;
+    state.pads.jump = false;
+    state.pads.ability = false;
+    if (state.screen !== "play" || !touchList) return;
+    for (let i = 0; i < touchList.length; i++) {
+      const p = canvasPointFromClient(touchList[i].clientX, touchList[i].clientY);
+      const pad = padAt(p.x, p.y);
+      if (pad) state.pads[pad] = true;
+    }
   }
 
   function drawTitle() {
@@ -1077,6 +1118,22 @@
     "touchstart",
     (e) => {
       e.preventDefault();
+      window.AudioSys.ensure();
+      window.VoiceSys.unlock();
+      if (state.screen === "play") {
+        applyTouchPads(e.touches);
+        const t = e.changedTouches[0];
+        if (t) {
+          const p = canvasPointFromClient(t.clientX, t.clientY);
+          if (!padAt(p.x, p.y) && state.boss && state.boss.mode === "dizzy") {
+            const bx = state.boss.x - state.camX;
+            if (Math.hypot(p.x - bx, p.y - (GROUND - 90)) < 90 && Math.abs(state.player.x - state.boss.x) < 170) {
+              hitBoss();
+            }
+          }
+        }
+        return;
+      }
       onPointer(canvasPoint(e), true, true);
     },
     { passive: false }
@@ -1085,13 +1142,25 @@
     "touchmove",
     (e) => {
       e.preventDefault();
+      if (state.screen === "play") {
+        applyTouchPads(e.touches);
+        return;
+      }
       onPointer(canvasPoint(e), false, true);
     },
     { passive: false }
   );
   canvas.addEventListener("touchend", (e) => {
     e.preventDefault();
+    if (state.screen === "play") {
+      applyTouchPads(e.touches);
+      return;
+    }
     onPointer(canvasPoint(e), false, false);
+  });
+  canvas.addEventListener("touchcancel", (e) => {
+    e.preventDefault();
+    if (state.screen === "play") applyTouchPads(e.touches);
   });
 
   window.addEventListener("keydown", (e) => {

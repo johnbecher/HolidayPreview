@@ -22,11 +22,40 @@ Copy-Game "RescueSantaClaus" "rescue-santa-claus"
 function Add-PreviewChrome([string]$gameDir) {
   $indexPath = Join-Path $root "$gameDir\index.html"
   $html = Get-Content -Raw $indexPath
+  $viewport = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />'
+  if ($html -match '<meta name="viewport"[^>]*>') {
+    $html = $html -replace '<meta name="viewport"[^>]*>', $viewport
+  }
+  if ($html -notmatch 'name="theme-color"') {
+    $html = $html -replace [regex]::Escape($viewport), @"
+$viewport
+    <meta name="theme-color" content="#0b1430" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="mobile-web-app-capable" content="yes" />
+"@
+  }
   if ($html -notmatch 'name="robots"') {
     $html = $html -replace '<meta name="viewport"[^>]*>', "`$0`r`n    <meta name=`"robots`" content=`"noindex, nofollow`" />"
   }
+  if ($html -notmatch 'rel="manifest"') {
+    $html = $html -replace '<link rel="icon"[^>]*>', @"
+`$0
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <link rel="manifest" href="../manifest.webmanifest" />
+"@
+  }
+  if ($html -notmatch 'css/mobile.css') {
+    $html = $html -replace '<link rel="stylesheet" href="css/game.css" />', @"
+<link rel="stylesheet" href="css/game.css" />
+    <link rel="stylesheet" href="../css/mobile.css" />
+"@
+  }
   if ($html -notmatch 'id="hub-link"') {
     $html = $html -replace '<div id="hud">', "<a id=`"hub-link`" href=`"../`">Holiday games</a>`r`n      <div id=`"hud`">"
+  }
+  if ($html -notmatch 'js/mobile.js') {
+    $html = $html -replace '</body>', "    <script src=`"../js/mobile.js`"></script>`r`n  </body>"
   }
   Set-Content -Path $indexPath -Value $html -NoNewline
 
