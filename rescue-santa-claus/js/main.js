@@ -318,6 +318,11 @@
         state.boss.mode = saved.boss.mode || "angry";
         state.boss.hits = saved.boss.hits || 0;
         state.boss.timer = saved.boss.timer || 1.2;
+        if (state.boss.mode === "dizzy") {
+          setHint("The snowman is dizzy! Jump on him, bump him, or use " + state.helper.ability + ".");
+        } else if (state.boss.mode === "sit") {
+          setHint("The snowman sits down. Santa is just ahead!");
+        }
       }
     } else {
       state.hearts = 3;
@@ -330,12 +335,14 @@
     window.AudioSys.setMood(state.boss ? "boss" : "trail");
     const h = state.helper;
     const pace = cozy() ? "Cozy" : "Challenge";
-    const line = saved
-      ? h.name + " is back on the " + pace + " trail!"
-      : h.name +
-        " is on the way! Walk with arrows or the buttons. Jump over trouble. Use " +
-        h.ability +
-        " when you need it. Grab Santa's lost presents!";
+    const line = state.boss
+      ? "The snowman is blocking the way! When he gets dizzy, jump on him, bump him, or use " + h.ability + "."
+      : saved
+        ? h.name + " is back on the " + pace + " trail!"
+        : h.name +
+          " is on the way! Walk with arrows or the buttons. Jump over trouble. Use " +
+          h.ability +
+          " when you need it. Grab Santa's lost presents!";
     setHint(line);
     speak(line);
     saveRun();
@@ -404,6 +411,7 @@
       p.dashCd = 1.05;
       p.vx = p.facing * 560;
       window.AudioSys.dash();
+      tryAbilityHitBoss(170);
     } else if (h.id === "hoppy") {
       if (p.onGround) {
         p.vy = -700;
@@ -415,12 +423,14 @@
         p.jumps = 2;
         window.AudioSys.jump();
       }
+      tryAbilityHitBoss(190);
     } else if (h.id === "tundra" && p.bashCd <= 0) {
       p.bashT = 0.22;
       p.bashCd = 0.8;
       window.AudioSys.bash();
       state.rollers = state.rollers.filter((r) => Math.abs(r.x - p.x) > 90);
       state.snowballs = state.snowballs.filter((b) => Math.hypot(b.x - p.x, b.y - (p.y - 24)) > 90);
+      tryAbilityHitBoss(170);
     } else if (h.id === "bruno" && p.bashCd <= 0) {
       p.bashT = 0.22;
       p.bashCd = 0.7;
@@ -435,10 +445,62 @@
       });
       state.rollers = state.rollers.filter((r) => Math.abs(r.x - p.x) > 70);
       state.snowballs = state.snowballs.filter((b) => Math.hypot(b.x - p.x, b.y - (p.y - 24)) > 78);
-      if (state.boss && state.boss.mode === "dizzy" && Math.abs(p.x - state.boss.x) < 150) {
-        hitBoss();
-      }
+      tryAbilityHitBoss(170);
     }
+  }
+
+  function pushFromBoss(dist) {
+    const b = state.boss;
+    const p = state.player;
+    if (!b || !p) return;
+    p.dashT = 0;
+    p.x = b.x + (p.x <= b.x ? -dist : dist);
+    p.vx = 0;
+  }
+
+  function tryAbilityHitBoss(range) {
+    const p = state.player;
+    if (state.boss && state.boss.mode === "dizzy" && p && Math.abs(p.x - state.boss.x) < range) {
+      hitBoss();
+      pushFromBoss(120);
+    }
+  }
+
+  function bumpBoss() {
+    const b = state.boss;
+    const p = state.player;
+    if (!b || !p || b.mode !== "dizzy") return false;
+    const dx = Math.abs(p.x - b.x);
+    const stomping = !p.onGround && dx < 78 && p.y < GROUND - 8 && p.y > GROUND - 180;
+    const bumping = dx < 70 && p.y > GROUND - 96;
+    if (!stomping && !bumping) return false;
+    hitBoss();
+    pushFromBoss(120);
+    if (stomping) {
+      p.vy = -460;
+      p.onGround = false;
+    }
+    return true;
+  }
+
+  function blockBoss(p) {
+    const b = state.boss;
+    if (!b || b.mode === "sit") return;
+    const gap = b.mode === "dizzy" ? 62 : 92;
+    if (p.x > b.x - gap && p.x < b.x + gap) {
+      p.x = p.x < b.x ? b.x - gap : b.x + gap;
+    }
+  }
+
+  function tapBoss(px, py) {
+    if (!state.boss || state.boss.mode !== "dizzy" || !state.player) return false;
+    const bx = state.boss.x - state.camX;
+    if (Math.hypot(px - bx, py - (GROUND - 90)) < 130 && Math.abs(state.player.x - state.boss.x) < 240) {
+      hitBoss();
+      pushFromBoss(120);
+      return true;
+    }
+    return false;
   }
 
   function tryJump() {
@@ -465,9 +527,12 @@
     window.AudioSys.sparkle();
     if (b.hits >= 3) {
       toast("The snowman sits down. Santa is just ahead!");
+      setHint("The snowman sits down. Santa is just ahead!");
       speak("The snowman sits down. Santa is just ahead!");
     } else {
-      toast("Nice! " + (3 - b.hits) + " more snow hugs.");
+      const line = "Nice! " + (3 - b.hits) + " more snow hugs.";
+      toast(line);
+      setHint(line);
     }
     saveRun();
   }
@@ -483,7 +548,7 @@
       throwT: t.throwEvery,
     };
     window.AudioSys.setMood("boss");
-    const line = "An abominable snowman blocks the way! Dodge, then tap him when he gets dizzy.";
+    const line = "An abominable snowman blocks the way! When he gets dizzy, jump on him, bump him, or use your special skill.";
     setHint(line);
     speak(line);
   }
@@ -649,6 +714,7 @@
     });
 
     if (p.x > 5860) startBoss();
+    blockBoss(p);
 
     if (state.boss && state.boss.mode !== "sit") {
       const b = state.boss;
@@ -666,13 +732,23 @@
       if (b.mode === "angry" && b.timer <= 0) {
         b.mode = "dizzy";
         b.timer = tune().dizzy;
-        toast("The snowman is dizzy! Go tap him!");
-        speak("The snowman is dizzy! Go tap him!");
+        toast("The snowman is dizzy! Jump on him or bump him!");
+        setHint("The snowman is dizzy! Jump on him, bump him, or use " + state.helper.ability + ".");
+        speak("The snowman is dizzy! Jump on him or bump him!");
+        saveRun();
       } else if (b.mode === "dizzy" && b.timer <= 0) {
         b.mode = "angry";
         b.timer = tune().angry;
+        saveRun();
       }
-      if (b.mode === "angry" && Math.abs(p.x - b.x) < 70 && p.y > GROUND - 80) hurt(b.x);
+      if (b.mode === "angry" && Math.abs(p.x - b.x) < 70 && p.y > GROUND - 80) {
+        hurt(b.x);
+        if (state.player && state.screen === "play" && Math.abs(state.player.x - b.x) < 110) {
+          pushFromBoss(130);
+          state.player.vy = -240;
+          state.player.onGround = false;
+        }
+      } else bumpBoss();
     }
 
     state.snowballs.forEach((ball) => {
@@ -1063,12 +1139,7 @@
         state.pads.jump = false;
         state.pads.ability = false;
       }
-      if (click && state.boss && state.boss.mode === "dizzy") {
-        const bx = state.boss.x - state.camX;
-        if (Math.hypot(p.x - bx, p.y - (GROUND - 90)) < 90 && Math.abs(state.player.x - state.boss.x) < 170) {
-          hitBoss();
-        }
-      }
+      if (click) tapBoss(p.x, p.y);
       return;
     }
     if (!click) return;
@@ -1125,12 +1196,7 @@
         const t = e.changedTouches[0];
         if (t) {
           const p = canvasPointFromClient(t.clientX, t.clientY);
-          if (!padAt(p.x, p.y) && state.boss && state.boss.mode === "dizzy") {
-            const bx = state.boss.x - state.camX;
-            if (Math.hypot(p.x - bx, p.y - (GROUND - 90)) < 90 && Math.abs(state.player.x - state.boss.x) < 170) {
-              hitBoss();
-            }
-          }
+          if (!padAt(p.x, p.y)) tapBoss(p.x, p.y);
         }
         return;
       }
