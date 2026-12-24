@@ -944,12 +944,12 @@
 
   function pads() {
     if (useHandPads()) {
-      // Landscape thumbs: walk on the left, jump and the helper skill on the right.
+      // Walk arrows on the far edges; JUMP and the helper skill sit inside them.
       return {
         left: { x: 16, y: 558, w: 150, h: 146 },
-        right: { x: 178, y: 558, w: 150, h: 146 },
-        ability: { x: 876, y: 558, w: 180, h: 146 },
-        jump: { x: 1072, y: 558, w: 188, h: 146 },
+        jump: { x: 178, y: 558, w: 188, h: 146 },
+        ability: { x: 898, y: 558, w: 188, h: 146 },
+        right: { x: 1114, y: 558, w: 150, h: 146 },
       };
     }
     return {
