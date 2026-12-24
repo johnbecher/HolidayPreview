@@ -2,18 +2,25 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1430" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="description" content="Play Holiday Cheer Village and Rescue Santa Claus in the browser." />
     <title>Holiday Games Preview</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="css/hub.css" />
+    <link rel="stylesheet" href="css/mobile.css" />
   </head>
   <body>
     <main class="hub">
       <p class="eyebrow">Holiday preview</p>
       <h1>Pick a game</h1>
-      <p class="lede">Two computer games for kids. Open one, play with the mouse, and share the link with family.</p>
+      <p class="lede">Two games for kids. Tap one to play, and share the link with family. On a phone, turn sideways for the best view.</p>
       <div class="cards">
         <a class="card" href="holiday-cheer/">
           <span class="badge">Village</span>
@@ -29,5 +36,6 @@
         </a>
       </div>
     </main>
+    <script src="js/mobile.js"></script>
   </body>
 </html>

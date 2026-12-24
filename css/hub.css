@@ -20,7 +20,8 @@ body {
 .hub {
   width: min(980px, calc(100vw - 32px));
   margin: 0 auto;
-  padding: 48px 0 64px;
+  padding: calc(48px + env(safe-area-inset-top, 0px)) env(safe-area-inset-right, 0px)
+    calc(64px + env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px);
 }
 
 .eyebrow {
