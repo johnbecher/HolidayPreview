@@ -1,0 +1,31 @@
+# Holiday Games Preview
+
+A free public play site for two private holiday games.
+
+- Hub: [https://johnbecher.github.io/HolidayPreview/](https://johnbecher.github.io/HolidayPreview/)
+- Holiday Cheer Village: [https://johnbecher.github.io/HolidayPreview/holiday-cheer/](https://johnbecher.github.io/HolidayPreview/holiday-cheer/)
+- Rescue Santa Claus: [https://johnbecher.github.io/HolidayPreview/rescue-santa-claus/](https://johnbecher.github.io/HolidayPreview/rescue-santa-claus/)
+
+The source repos stay private:
+
+- [johnbecher/HolidayCheer](https://github.com/johnbecher/HolidayCheer)
+- [johnbecher/RescueSantaClaus](https://github.com/johnbecher/RescueSantaClaus)
+
+This preview repo holds only the playable files.
+
+## Refresh the preview
+
+From this folder:
+
+```powershell
+powershell -File .\refresh.ps1
+```
+
+Then commit and push `HolidayPreview`. GitHub Pages updates from `main`.
+
+## Take the preview down
+
+1. On GitHub, open **HolidayPreview → Settings → Pages** and disable Pages, or
+2. Make `HolidayPreview` private, or delete the repo.
+
+The private source games stay as they are. The same static files can later move to another free host if we pivot.

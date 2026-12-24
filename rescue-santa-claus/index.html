@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Rescue Santa Claus</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/game.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game" width="1280" height="720" aria-label="Rescue Santa Claus game"></canvas>
+      <a id="hub-link" href="../">Holiday games</a>
+      <div id="hud">
+        <button id="btn-sound" type="button" title="Sound on or off">Sound On</button>
+        <button id="btn-voice" type="button" title="Spoken hints on or off">Voice On</button>
+        <button id="btn-voice-pick" type="button" title="Choose a speaking voice">Voice: Auto</button>
+        <button id="btn-home" type="button" title="Back to the trail start">Camp</button>
+      </div>
+      <p id="hint">Pick Cozy or Challenge, then PLAY. Continue returns to the trail.</p>
+    </div>
+    <script src="js/audio.js"></script>
+    <script src="js/voice.js"></script>
+    <script src="js/art.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
