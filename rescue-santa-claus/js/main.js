@@ -908,10 +908,10 @@
     A.fillRound(ctx, 430, 22, 420 * progress, 16, 8, "#ffd56a");
 
     const layout = pads();
-    drawPad(layout.left.x, layout.left.y, layout.left.w, layout.left.h, "◀", state.pads.left);
-    drawPad(layout.jump.x, layout.jump.y, layout.jump.w, layout.jump.h, "JUMP", state.pads.jump);
-    drawPad(layout.right.x, layout.right.y, layout.right.w, layout.right.h, "▶", state.pads.right);
-    drawPad(layout.ability.x, layout.ability.y, layout.ability.w, layout.ability.h, state.helper.ability.toUpperCase(), state.pads.ability);
+    drawPad(layout.left, "◀", state.pads.left);
+    drawPad(layout.jump, "JUMP", state.pads.jump);
+    drawPad(layout.right, "▶", state.pads.right);
+    drawPad(layout.ability, state.helper.ability.toUpperCase(), state.pads.ability);
 
     if (state.toastT > 0) {
       A.fillRound(ctx, 360, 100, 560, 48, 16, "rgba(8,12,28,0.7)");
@@ -922,27 +922,34 @@
     }
   }
 
-  function drawPad(x, y, w, h, label, on) {
-    A.fillRound(ctx, x, y, w, h, 14, on ? "#ffe08a" : "rgba(255,201,87,0.92)");
+  function drawPad(pad, label, on) {
+    const radius = Math.min(28, pad.w / 2, pad.h / 2);
+    A.fillRound(ctx, pad.x, pad.y + 6, pad.w, pad.h, radius, "rgba(90, 48, 8, 0.35)");
+    A.fillRound(ctx, pad.x, pad.y, pad.w, pad.h, radius, on ? "#ffe08a" : "rgba(255,201,87,0.94)");
     ctx.fillStyle = "#2a1840";
-    ctx.font = "700 22px Trebuchet MS, sans-serif";
+    const size = pad.h >= 120 ? 34 : pad.h >= 90 ? 28 : 22;
+    ctx.font = "700 " + size + "px Trebuchet MS, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(label, x + w / 2, y + h / 2);
+    ctx.fillText(label, pad.x + pad.w / 2, pad.y + pad.h / 2 + 1);
   }
 
-  function compactPads() {
+  function useHandPads() {
+    const html = document.documentElement;
+    if (html.classList.contains("is-compact") || html.classList.contains("is-short")) return true;
+    if (window.matchMedia("(pointer: coarse)").matches) return true;
     const r = canvas.getBoundingClientRect();
-    return r.height > 0 && r.height < 520;
+    return r.height > 0 && r.height < 640;
   }
 
   function pads() {
-    if (compactPads()) {
+    if (useHandPads()) {
+      // Landscape thumbs: walk on the left, jump and the helper skill on the right.
       return {
-        left: { x: 28, y: 604, w: 132, h: 96 },
-        jump: { x: 172, y: 604, w: 160, h: 96 },
-        right: { x: 344, y: 604, w: 132, h: 96 },
-        ability: { x: 988, y: 604, w: 264, h: 96 },
+        left: { x: 16, y: 558, w: 150, h: 146 },
+        right: { x: 178, y: 558, w: 150, h: 146 },
+        ability: { x: 876, y: 558, w: 180, h: 146 },
+        jump: { x: 1072, y: 558, w: 188, h: 146 },
       };
     }
     return {
@@ -955,11 +962,20 @@
 
   function padAt(x, y) {
     const layout = pads();
-    if (A.hit(x, y, layout.left.x, layout.left.y, layout.left.w, layout.left.h)) return "left";
-    if (A.hit(x, y, layout.jump.x, layout.jump.y, layout.jump.w, layout.jump.h)) return "jump";
-    if (A.hit(x, y, layout.right.x, layout.right.y, layout.right.w, layout.right.h)) return "right";
-    if (A.hit(x, y, layout.ability.x, layout.ability.y, layout.ability.w, layout.ability.h)) return "ability";
-    return null;
+    const slop = useHandPads() ? 16 : 2;
+    const names = ["left", "right", "jump", "ability"];
+    let best = null;
+    let bestDist = Infinity;
+    names.forEach((name) => {
+      const pad = layout[name];
+      if (!A.hit(x, y, pad.x - slop, pad.y - slop, pad.w + slop * 2, pad.h + slop * 2)) return;
+      const dist = Math.hypot(x - (pad.x + pad.w / 2), y - (pad.y + pad.h / 2));
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = name;
+      }
+    });
+    return best;
   }
 
   function applyTouchPads(touchList) {
